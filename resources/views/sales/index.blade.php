@@ -99,7 +99,7 @@
                 <label class="form-label" for="metode">Metode Bayar</label>
                 <select id="metode" name="metode" class="form-control">
                     <option value="">Semua Metode</option>
-                    @foreach (['Tunai', 'QRIS', 'Transfer Bank'] as $m)
+                    @foreach (['Tunai', 'QRIS', 'Transfer Bank', 'Utang'] as $m)
                         <option value="{{ $m }}" @selected(request('metode') === $m)>{{ $m }}</option>
                     @endforeach
                 </select>

@@ -816,6 +816,7 @@
 
 @php
     $lowStockCount = \App\Models\Product::whereColumn('stok', '<=', 'stok_minimum')->count();
+    $activeDebtCount = \App\Models\CustomerDebt::count();
 @endphp
 
 <div class="app-shell">
@@ -883,6 +884,17 @@
                     <line x1="16" x2="8" y1="17" y2="17"/>
                 </svg>
                 <span>Riwayat Penjualan</span>
+            </a>
+
+            <a href="{{ route('debts.index') }}" class="nav-item {{ request()->routeIs('debts.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    <path d="M8 7h6"/><path d="M8 11h8"/>
+                </svg>
+                <span>Catatan Utang</span>
+                @if ($activeDebtCount > 0)
+                    <span class="nav-badge" style="background:rgba(245,158,11,0.24);color:#fcd34d;">{{ $activeDebtCount }}</span>
+                @endif
             </a>
 
             <a href="{{ route('profile.edit') }}" class="nav-item {{ request()->routeIs('profile.*') ? 'active' : '' }}">

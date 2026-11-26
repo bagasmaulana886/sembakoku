@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DebtController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -37,6 +38,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
     Route::get('/sales/export/csv', [SaleController::class, 'exportCsv'])->name('sales.export');
     Route::get('/sales/{kode}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
+
+    // Catatan Utang / Kasbon Pelanggan
+    Route::get('/debts', [DebtController::class, 'index'])->name('debts.index');
+    Route::post('/debts', [DebtController::class, 'store'])->name('debts.store');
+    Route::post('/debts/{debt}/pay', [DebtController::class, 'pay'])->name('debts.pay');
+    Route::delete('/debts/{debt}', [DebtController::class, 'destroy'])->name('debts.destroy');
 
     // Profil Akun
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

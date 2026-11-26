@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\CustomerDebt;
+use App\Models\DebtItem;
+use App\Models\DebtPayment;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\StockMovement;
@@ -225,5 +228,96 @@ class SembakoKuTest extends TestCase
             ->assertRedirect(route('products.index'));
 
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
+    }
+
+    public function test_debt_recording_merges_by_customer_name_handles_partial_payment_and_deletes_when_paid_off(): void
+    {
+        $user = User::factory()->create();
+
+        $beras = Product::create([
+            'kode_produk' => 'BRS-U1',
+            'nama_produk' => 'Beras Pandan 5kg',
+            'kategori' => 'Beras',
+            'stok' => 20,
+            'stok_minimum' => 5,
+            'satuan' => 'karung',
+            'harga_beli' => 55000,
+            'harga_jual' => 65000,
+        ]);
+
+        $gula = Product::create([
+            'kode_produk' => 'GUL-U1',
+            'nama_produk' => 'Gula Pasir 1kg',
+            'kategori' => 'Gula',
+            'stok' => 20,
+            'stok_minimum' => 5,
+            'satuan' => 'kg',
+            'harga_beli' => 14000,
+            'harga_jual' => 17500,
+        ]);
+
+        // 1. Pertama kali Ibu Sari belanja utang: Beras 1 karung = 65.000
+        $this->actingAs($user)->post(route('pos.checkout'), [
+            'items' => [
+                ['product_id' => $beras->id, 'jumlah' => 1],
+            ],
+            'metode_pembayaran' => 'Utang',
+            'pelanggan' => 'Ibu Sari',
+        ])->assertRedirect();
+
+        $debt = CustomerDebt::where('nama_pelanggan', 'Ibu Sari')->firstOrFail();
+        $this->assertEquals(65000, (float) $debt->total_utang);
+        $this->assertEquals(65000, (float) $debt->sisa_utang);
+        $this->assertDatabaseHas('debt_items', [
+            'customer_debt_id' => $debt->id,
+            'nama_produk' => 'Beras Pandan 5kg',
+            'jumlah' => 1,
+            'subtotal' => 65000,
+        ]);
+
+        // 2. Belanja utang lagi atas nama "ibu sari" (beda huruf besar/kecil) -> otomatis gabung ke catatan Ibu Sari!
+        $this->actingAs($user)->post(route('pos.checkout'), [
+            'items' => [
+                ['product_id' => $gula->id, 'jumlah' => 2],
+            ],
+            'metode_pembayaran' => 'Utang',
+            'pelanggan' => 'ibu sari',
+        ])->assertRedirect();
+
+        $this->assertEquals(1, CustomerDebt::count());
+        $debt->refresh();
+        $this->assertEquals(100000, (float) $debt->total_utang);
+        $this->assertEquals(100000, (float) $debt->sisa_utang);
+        $this->assertEquals(2, $debt->items()->count());
+
+        // 3. Bayar setengah (50.000) -> sisa otomatis kepotong jadi 50.000
+        $this->actingAs($user)->post(route('debts.pay', $debt), [
+            'jumlah_bayar' => 50000,
+            'metode_pembayaran' => 'Tunai',
+            'catatan' => 'Cicilan pertama setengah',
+        ])->assertRedirect();
+
+        $debt->refresh();
+        $this->assertEquals(50000, (float) $debt->total_dibayar);
+        $this->assertEquals(50000, (float) $debt->sisa_utang);
+        $this->assertEquals(1, $debt->payments()->count());
+
+        // Halaman catatan utang dapat dibuka & menampilkan nama pelanggan dan barangnya
+        $this->actingAs($user)->get(route('debts.index'))
+            ->assertOk()
+            ->assertSee('Ibu Sari')
+            ->assertSee('Beras Pandan 5kg')
+            ->assertSee('Gula Pasir 1kg');
+
+        // 4. Bayar sisa 50.000 (Lunas) -> catatan utang otomatis hilang/terhapus!
+        $this->actingAs($user)->post(route('debts.pay', $debt), [
+            'jumlah_bayar' => 50000,
+            'metode_pembayaran' => 'Tunai',
+            'catatan' => 'Pelunasan',
+        ])->assertRedirect();
+
+        $this->assertEquals(0, CustomerDebt::count());
+        $this->assertEquals(0, DebtItem::count());
+        $this->assertEquals(0, DebtPayment::count());
     }
 }

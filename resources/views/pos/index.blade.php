@@ -5,6 +5,7 @@
 @section('heading', 'Kasir Point of Sale')
 
 @section('topbar_actions')
+    <a href="{{ route('debts.index') }}" class="btn btn-soft-warning">Catatan Utang</a>
     <a href="{{ route('sales.index') }}" class="btn btn-secondary">Riwayat Transaksi</a>
 @endsection
 
@@ -272,28 +273,51 @@
                     <div>
                         <label class="form-label" for="metode_pembayaran">Metode Bayar</label>
                         <select name="metode_pembayaran" id="metode_pembayaran" class="form-control" onchange="toggleCashField()">
-                            <option value="Tunai">Tunai</option>
-                            <option value="QRIS">QRIS</option>
-                            <option value="Transfer Bank">Transfer Bank</option>
+                            <option value="Tunai" @selected(old('metode_pembayaran') === 'Tunai')>Tunai</option>
+                            <option value="QRIS" @selected(old('metode_pembayaran') === 'QRIS')>QRIS</option>
+                            <option value="Transfer Bank" @selected(old('metode_pembayaran') === 'Transfer Bank')>Transfer Bank</option>
+                            <option value="Utang" @selected(old('metode_pembayaran') === 'Utang')>Utang (Kasbon)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="form-label" for="pelanggan">Pelanggan (opsional)</label>
-                        <input type="text" name="pelanggan" id="pelanggan" class="form-control" placeholder="Umum / Nama">
+                        <label class="form-label" for="pelanggan" id="pelangganLabel">Pelanggan (opsional)</label>
+                        <input type="text" name="pelanggan" id="pelanggan" list="debtCustomerSuggestions"
+                               value="{{ old('pelanggan') }}" class="form-control" placeholder="Umum / Nama">
+                        <datalist id="debtCustomerSuggestions">
+                            @foreach ($debtCustomers as $dc)
+                                <option value="{{ $dc->nama_pelanggan }}">
+                            @endforeach
+                        </datalist>
                     </div>
                 </div>
 
+                <div id="debtHelperBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:11px;background:#fffbeb;border:1px solid #fde68a;font-size:12.5px;color:#92400e;">
+                    <div style="font-weight:700;margin-bottom:4px;">Mode Pencatatan Utang (Kasbon)</div>
+                    <div>Barang belanjaan otomatis masuk ke <strong>Catatan Utang</strong> sesuai nama pelanggan. Jika nama sudah ada, belanjaan langsung ditambahkan ke utang sebelumnya.</div>
+                    @if ($debtCustomers->isNotEmpty())
+                        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                            <span style="font-size:11px;font-weight:700;">Pelanggan ada utang:</span>
+                            @foreach ($debtCustomers->take(6) as $dc)
+                                <button type="button" onclick="pickDebtCustomer('{{ addslashes($dc->nama_pelanggan) }}')"
+                                        style="padding:3px 9px;border-radius:999px;border:1px solid #f59e0b;background:#ffffff;color:#92400e;font-size:11px;font-weight:700;cursor:pointer;">
+                                    {{ $dc->nama_pelanggan }} (Rp {{ number_format($dc->sisa_utang, 0, ',', '.') }})
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
                 <div id="cashSection" style="margin-bottom:12px;">
-                    <label class="form-label" for="uang_bayar">Uang Diterima (Rp)</label>
+                    <label class="form-label" for="uang_bayar" id="uangBayarLabel">Uang Diterima (Rp)</label>
                     <input type="number" name="uang_bayar" id="uang_bayar" class="form-control tabular" min="0" placeholder="0" oninput="updateChange()">
-                    <div class="quick-cash">
+                    <div class="quick-cash" id="quickCashBtns">
                         <button type="button" onclick="setExactCash()">Uang Pas</button>
                         <button type="button" onclick="setCash(20000)">20rb</button>
                         <button type="button" onclick="setCash(50000)">50rb</button>
                         <button type="button" onclick="setCash(100000)">100rb</button>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);">
-                        <span style="font-size:12.5px;color:var(--text-secondary);font-weight:600;">Kembalian</span>
+                        <span style="font-size:12.5px;color:var(--text-secondary);font-weight:600;" id="changeLabel">Kembalian</span>
                         <span id="changeDisplay" class="tabular" style="font-size:15px;font-weight:800;color:var(--brand-dark);">Rp 0</span>
                     </div>
                 </div>
@@ -438,9 +462,52 @@
         updateChange();
     }
 
+    function pickDebtCustomer(nama) {
+        const input = document.getElementById('pelanggan');
+        input.value = nama;
+        input.focus();
+    }
+
     function toggleCashField() {
         const metode = document.getElementById('metode_pembayaran').value;
-        document.getElementById('cashSection').style.display = metode === 'Tunai' ? 'block' : 'none';
+        const cashSection = document.getElementById('cashSection');
+        const debtBox = document.getElementById('debtHelperBox');
+        const pelangganInput = document.getElementById('pelanggan');
+        const pelangganLabel = document.getElementById('pelangganLabel');
+        const uangLabel = document.getElementById('uangBayarLabel');
+        const quickBtns = document.getElementById('quickCashBtns');
+        const changeLabel = document.getElementById('changeLabel');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+
+        if (metode === 'Utang') {
+            cashSection.style.display = 'block';
+            debtBox.style.display = 'block';
+            pelangganInput.required = true;
+            pelangganInput.placeholder = 'Wajib isi nama pelanggan';
+            pelangganLabel.textContent = 'Nama Pengutang (Wajib)';
+            uangLabel.textContent = 'Uang Muka / DP (opsional, Rp)';
+            quickBtns.style.display = 'none';
+            changeLabel.textContent = 'Masuk ke Utang';
+            checkoutBtn.textContent = 'Simpan ke Catatan Utang & Cetak';
+        } else if (metode === 'Tunai') {
+            cashSection.style.display = 'block';
+            debtBox.style.display = 'none';
+            pelangganInput.required = false;
+            pelangganInput.placeholder = 'Umum / Nama';
+            pelangganLabel.textContent = 'Pelanggan (opsional)';
+            uangLabel.textContent = 'Uang Diterima (Rp)';
+            quickBtns.style.display = 'flex';
+            changeLabel.textContent = 'Kembalian';
+            checkoutBtn.textContent = 'Proses & Cetak Struk';
+        } else {
+            cashSection.style.display = 'none';
+            debtBox.style.display = 'none';
+            pelangganInput.required = false;
+            pelangganInput.placeholder = 'Umum / Nama';
+            pelangganLabel.textContent = 'Pelanggan (opsional)';
+            checkoutBtn.textContent = 'Proses & Cetak Struk';
+        }
+        updateChange();
     }
 
     function setExactCash() {
@@ -454,10 +521,23 @@
     }
 
     function updateChange() {
+        const metode = document.getElementById('metode_pembayaran').value;
         const total = getCartTotal();
         const paidRaw = document.getElementById('uang_bayar').value;
         const paid = parseFloat(paidRaw || 0);
         const changeEl = document.getElementById('changeDisplay');
+
+        if (metode === 'Utang') {
+            const masukUtang = Math.max(0, total - paid);
+            if (paid >= total && total > 0) {
+                changeEl.textContent = 'Sudah Lunas (Gunakan Tunai)';
+                changeEl.style.color = 'var(--danger)';
+            } else {
+                changeEl.textContent = formatRp(masukUtang);
+                changeEl.style.color = 'var(--warning)';
+            }
+            return;
+        }
 
         if (!paidRaw) {
             changeEl.textContent = 'Rp 0';
@@ -474,5 +554,7 @@
             changeEl.style.color = 'var(--brand-dark)';
         }
     }
+
+    document.addEventListener('DOMContentLoaded', toggleCashField);
 </script>
 @endpush

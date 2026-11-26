@@ -119,14 +119,25 @@
                 <span>TOTAL</span>
                 <span class="tabular">Rp {{ number_format($grandTotal, 0, ',', '.') }}</span>
             </div>
-            <div class="receipt-row tabular" style="color:var(--text-secondary);">
-                <span>Dibayar</span>
-                <span>Rp {{ number_format($uangBayar, 0, ',', '.') }}</span>
-            </div>
-            <div class="receipt-row tabular" style="color:var(--brand-dark);font-weight:700;">
-                <span>Kembalian</span>
-                <span>Rp {{ number_format($kembalian, 0, ',', '.') }}</span>
-            </div>
+            @if (($first->metode_pembayaran ?? 'Tunai') === 'Utang')
+                <div class="receipt-row tabular" style="color:var(--text-secondary);">
+                    <span>Uang Muka (DP)</span>
+                    <span>Rp {{ number_format($uangBayar, 0, ',', '.') }}</span>
+                </div>
+                <div class="receipt-row tabular" style="color:var(--warning);font-weight:700;">
+                    <span>Dicatat ke Utang</span>
+                    <span>Rp {{ number_format(max(0, $grandTotal - $uangBayar), 0, ',', '.') }}</span>
+                </div>
+            @else
+                <div class="receipt-row tabular" style="color:var(--text-secondary);">
+                    <span>Dibayar</span>
+                    <span>Rp {{ number_format($uangBayar, 0, ',', '.') }}</span>
+                </div>
+                <div class="receipt-row tabular" style="color:var(--brand-dark);font-weight:700;">
+                    <span>Kembalian</span>
+                    <span>Rp {{ number_format($kembalian, 0, ',', '.') }}</span>
+                </div>
+            @endif
             @if ($first->catatan)
                 <div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--bg-subtle);font-size:12px;color:var(--text-secondary);">
                     Catatan: {{ $first->catatan }}
@@ -140,6 +151,9 @@
 
         <div class="no-print" style="display:flex;gap:10px;margin-top:20px;">
             <button type="button" class="btn btn-primary" style="flex:1;" onclick="window.print()">Cetak Nota</button>
+            @if (($first->metode_pembayaran ?? 'Tunai') === 'Utang')
+                <a href="{{ route('debts.index') }}" class="btn btn-soft-warning" style="flex:1;">Catatan Utang</a>
+            @endif
             <a href="{{ route('pos.index') }}" class="btn btn-secondary" style="flex:1;">Ke Kasir</a>
         </div>
     </article>

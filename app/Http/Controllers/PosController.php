@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomerDebt;
+use App\Models\DebtItem;
+use App\Models\DebtPayment;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\StockMovement;
@@ -18,8 +21,10 @@ class PosController extends Controller
     {
         $products = Product::orderBy('nama_produk')->get();
         $categories = $products->pluck('kategori')->unique()->sort()->values();
+        $debtCustomers = CustomerDebt::orderBy('nama_pelanggan')
+            ->get(['id', 'nama_pelanggan', 'sisa_utang']);
 
-        return view('pos.index', compact('products', 'categories'));
+        return view('pos.index', compact('products', 'categories', 'debtCustomers'));
     }
 
     public function checkout(Request $request)
@@ -28,10 +33,18 @@ class PosController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.jumlah' => ['required', 'integer', 'min:1'],
-            'metode_pembayaran' => ['required', Rule::in(['Tunai', 'QRIS', 'Transfer Bank'])],
-            'pelanggan' => ['nullable', 'string', 'max:100'],
+            'metode_pembayaran' => ['required', Rule::in(['Tunai', 'QRIS', 'Transfer Bank', 'Utang'])],
+            'pelanggan' => [
+                Rule::requiredIf(fn () => $request->input('metode_pembayaran') === 'Utang'),
+                'nullable',
+                'string',
+                'max:100',
+            ],
+            'telepon' => ['nullable', 'string', 'max:30'],
             'catatan' => ['nullable', 'string', 'max:255'],
             'uang_bayar' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'pelanggan.required' => 'Nama pelanggan wajib diisi jika metode pembayaran adalah Utang.',
         ]);
 
         // Aggregate duplicate product_id entries safely
@@ -44,10 +57,10 @@ class PosController extends Controller
             ->values();
 
         $kodeTransaksi = 'INV-' . now()->format('Ymd-His') . '-' . Str::upper(Str::random(4));
-
         $grandTotal = 0.0;
+        $purchasedSnapshots = [];
 
-        DB::transaction(function () use ($groupedItems, $data, $kodeTransaksi, &$grandTotal) {
+        DB::transaction(function () use ($groupedItems, $data, $kodeTransaksi, &$grandTotal, &$purchasedSnapshots) {
             foreach ($groupedItems as $item) {
                 $lockedProduct = Product::whereKey($item['product_id'])
                     ->lockForUpdate()
@@ -68,6 +81,15 @@ class PosController extends Controller
                 $stokSebelum = (int) $lockedProduct->stok;
                 $grandTotal += $subtotal;
 
+                $purchasedSnapshots[] = [
+                    'product_id' => $lockedProduct->id,
+                    'nama_produk' => $lockedProduct->nama_produk,
+                    'satuan' => $lockedProduct->satuan,
+                    'jumlah' => $jumlah,
+                    'harga_jual' => $hargaJual,
+                    'subtotal' => $subtotal,
+                ];
+
                 Sale::create([
                     'kode_transaksi' => $kodeTransaksi,
                     'product_id' => $lockedProduct->id,
@@ -79,7 +101,7 @@ class PosController extends Controller
                     'total' => $subtotal,
                     'laba' => $laba,
                     'metode_pembayaran' => $data['metode_pembayaran'],
-                    'pelanggan' => $data['pelanggan'] ?? null,
+                    'pelanggan' => isset($data['pelanggan']) ? trim((string) $data['pelanggan']) : null,
                     'catatan' => $data['catatan'] ?? null,
                 ]);
 
@@ -104,12 +126,84 @@ class PosController extends Controller
                     ]);
                 }
             }
+
+            if ($data['metode_pembayaran'] === 'Utang') {
+                $dp = isset($data['uang_bayar']) && $data['uang_bayar'] !== '' ? (float) $data['uang_bayar'] : 0.0;
+
+                if ($dp >= $grandTotal) {
+                    throw ValidationException::withMessages([
+                        'uang_bayar' => 'Uang muka sudah menutupi seluruh total belanja. Gunakan metode Tunai/QRIS/Transfer jika langsung lunas.',
+                    ]);
+                }
+
+                $rawName = trim(preg_replace('/\s+/', ' ', (string) $data['pelanggan']) ?? (string) $data['pelanggan']);
+                if ($rawName === '') {
+                    throw ValidationException::withMessages([
+                        'pelanggan' => 'Nama pelanggan wajib diisi untuk transaksi Utang.',
+                    ]);
+                }
+
+                $namaKey = CustomerDebt::normalizeNameKey($rawName);
+                $debt = CustomerDebt::where('nama_key', $namaKey)->lockForUpdate()->first();
+
+                if ($debt) {
+                    $debt->update([
+                        'total_utang' => (float) $debt->total_utang + $grandTotal,
+                        'total_dibayar' => (float) $debt->total_dibayar + $dp,
+                        'sisa_utang' => (float) $debt->sisa_utang + ($grandTotal - $dp),
+                        'telepon' => ($data['telepon'] ?? null) ?: $debt->telepon,
+                        'catatan' => ($data['catatan'] ?? null) ?: $debt->catatan,
+                        'last_transaction_at' => now(),
+                    ]);
+                } else {
+                    $debt = CustomerDebt::create([
+                        'nama_pelanggan' => $rawName,
+                        'nama_key' => $namaKey,
+                        'telepon' => $data['telepon'] ?? null,
+                        'total_utang' => $grandTotal,
+                        'total_dibayar' => $dp,
+                        'sisa_utang' => $grandTotal - $dp,
+                        'catatan' => $data['catatan'] ?? null,
+                        'last_transaction_at' => now(),
+                    ]);
+                }
+
+                foreach ($purchasedSnapshots as $snap) {
+                    DebtItem::create([
+                        'customer_debt_id' => $debt->id,
+                        'product_id' => $snap['product_id'],
+                        'kode_transaksi' => $kodeTransaksi,
+                        'nama_produk' => $snap['nama_produk'],
+                        'satuan' => $snap['satuan'],
+                        'jumlah' => $snap['jumlah'],
+                        'harga_jual' => $snap['harga_jual'],
+                        'subtotal' => $snap['subtotal'],
+                    ]);
+                }
+
+                if ($dp > 0) {
+                    DebtPayment::create([
+                        'customer_debt_id' => $debt->id,
+                        'user_id' => Auth::id(),
+                        'jumlah_bayar' => $dp,
+                        'sisa_setelah_bayar' => $debt->sisa_utang,
+                        'metode_pembayaran' => 'Tunai',
+                        'catatan' => "Uang muka (DP) saat belanja ({$kodeTransaksi})",
+                    ]);
+                }
+            }
         });
 
-        $uangBayar = isset($data['uang_bayar']) && $data['uang_bayar'] !== '' ? (float) $data['uang_bayar'] : $grandTotal;
+        $uangBayar = isset($data['uang_bayar']) && $data['uang_bayar'] !== ''
+            ? (float) $data['uang_bayar']
+            : ($data['metode_pembayaran'] === 'Utang' ? 0.0 : $grandTotal);
+
+        $message = $data['metode_pembayaran'] === 'Utang'
+            ? "Transaksi {$kodeTransaksi} dicatat ke Daftar Utang atas nama " . trim((string) $data['pelanggan']) . '!'
+            : "Transaksi {$kodeTransaksi} berhasil disimpan!";
 
         return redirect()
             ->route('sales.receipt', ['kode' => $kodeTransaksi, 'bayar' => $uangBayar])
-            ->with('success', "Transaksi {$kodeTransaksi} berhasil disimpan!");
+            ->with('success', $message);
     }
 }
