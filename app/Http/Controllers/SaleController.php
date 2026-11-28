@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Sale;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SaleController extends Controller
 {
@@ -16,8 +17,13 @@ class SaleController extends Controller
         $totalOmzet = (float) $summaryQuery->sum('total');
         $totalLaba = (float) (clone $query)->sum('laba');
         $totalItem = (int) (clone $query)->sum('jumlah');
+        $idCast = match (DB::connection()->getDriverName()) {
+            'pgsql' => 'CAST(id AS VARCHAR)',
+            'sqlite' => 'CAST(id AS TEXT)',
+            default => 'CAST(id AS CHAR)',
+        };
         $totalTransaksi = (int) (clone $query)
-            ->selectRaw('COUNT(DISTINCT COALESCE(kode_transaksi, CAST(id AS CHAR))) as total_trx')
+            ->selectRaw("COUNT(DISTINCT COALESCE(kode_transaksi, {$idCast})) as total_trx")
             ->value('total_trx');
 
         $sales = $query->with(['product', 'user'])

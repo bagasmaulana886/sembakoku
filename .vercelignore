@@ -1,0 +1,10 @@
+/vendor
+/node_modules
+/.env
+/.env.backup
+/.env.production
+/tests
+/storage/logs/*.log
+/database/*.sqlite*
+AGENTS.md
+CLAUDE.md
