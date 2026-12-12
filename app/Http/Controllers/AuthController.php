@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
@@ -19,7 +21,20 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        try {
+            $authenticated = Auth::attempt($credentials, $request->boolean('remember'));
+        } catch (QueryException $exception) {
+            Log::error('SembakoKu login database failure', [
+                'connection' => config('database.default'),
+                'sqlstate' => $exception->errorInfo[0] ?? $exception->getCode(),
+            ]);
+
+            return back()->withErrors([
+                'email' => 'Database sedang tidak dapat diakses. Silakan hubungi pengelola toko.',
+            ])->onlyInput('email');
+        }
+
+        if ($authenticated) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('dashboard'))
