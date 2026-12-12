@@ -3,6 +3,39 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+// Keep explicit database settings authoritative. Cloud providers may instead
+// supply a connection URL under DATABASE_URL or POSTGRES_URL.
+$databaseUrl = env('DB_URL');
+$explicitConnection = env('DB_CONNECTION');
+
+$driverFromUrl = static function ($url): ?string {
+    if (! is_string($url) || $url === '') {
+        return null;
+    }
+
+    return match (strtolower((string) parse_url($url, PHP_URL_SCHEME))) {
+        'postgres', 'postgresql', 'pgsql' => 'pgsql',
+        'mysql', 'mysql2' => 'mysql',
+        'mariadb' => 'mariadb',
+        'sqlite', 'sqlite3' => 'sqlite',
+        'sqlsrv', 'mssql' => 'sqlsrv',
+        default => null,
+    };
+};
+
+if (! $databaseUrl && ! env('DB_HOST') && ! env('DB_DATABASE') && ! env('DB_USERNAME')) {
+    foreach ([env('DATABASE_URL'), env('POSTGRES_URL')] as $candidate) {
+        $driver = $driverFromUrl($candidate);
+
+        if ($driver && (! $explicitConnection || $explicitConnection === $driver)) {
+            $databaseUrl = $candidate;
+            break;
+        }
+    }
+}
+
+$defaultConnection = $explicitConnection ?: ($driverFromUrl($databaseUrl) ?? 'mysql');
+
 return [
 
     /*
@@ -17,7 +50,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'mysql'),
+    'default' => $defaultConnection,
 
     /*
     |--------------------------------------------------------------------------
@@ -34,7 +67,7 @@ return [
 
         'sqlite' => [
             'driver' => 'sqlite',
-            'url' => env('DB_URL'),
+            'url' => $databaseUrl,
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
@@ -46,7 +79,7 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
-            'url' => env('DB_URL'),
+            'url' => $databaseUrl,
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'laravel'),
@@ -60,13 +93,13 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                (PHP_VERSION_ID >= 80400 ? Mysql::ATTR_SSL_CA : \PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
         'mariadb' => [
             'driver' => 'mariadb',
-            'url' => env('DB_URL'),
+            'url' => $databaseUrl,
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'laravel'),
@@ -80,13 +113,13 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                (PHP_VERSION_ID >= 80400 ? Mysql::ATTR_SSL_CA : \PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
         'pgsql' => [
             'driver' => 'pgsql',
-            'url' => env('DB_URL'),
+            'url' => $databaseUrl,
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'laravel'),
@@ -101,7 +134,7 @@ return [
 
         'sqlsrv' => [
             'driver' => 'sqlsrv',
-            'url' => env('DB_URL'),
+            'url' => $databaseUrl,
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '1433'),
             'database' => env('DB_DATABASE', 'laravel'),
