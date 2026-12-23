@@ -12,20 +12,20 @@
 
     <style>
         :root {
-            --bg-app: #d8efe2;
+            --bg-app: #e8e3de;
             --bg-card: rgba(255, 255, 255, 0.92);
-            --bg-subtle: #f1f8f4;
-            --sidebar-bg: #0c1f17;
+            --bg-subtle: #f4efea;
+            --sidebar-bg: #281e23;
             --sidebar-hover: rgba(255, 255, 255, 0.07);
-            --sidebar-active: rgba(16, 185, 129, 0.16);
-            --text-primary: #111c16;
-            --text-secondary: #4e6056;
-            --text-muted: #72857b;
-            --border: rgba(183, 214, 197, 0.65);
-            --border-strong: #b8d1c2;
-            --brand: #059669;
-            --brand-dark: #047857;
-            --brand-soft: #ecfdf5;
+            --sidebar-active: rgba(140, 96, 94, 0.16);
+            --text-primary: #2a2325;
+            --text-secondary: #675859;
+            --text-muted: #746566;
+            --border: rgba(140, 96, 94, 0.65);
+            --border-strong: #cbbdb9;
+            --brand: #793d50;
+            --brand-dark: #5f293c;
+            --brand-soft: #f2e7e6;
             --danger: #dc2626;
             --danger-soft: #fef2f2;
             --warning: #d97706;
@@ -45,7 +45,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(125deg, #d7f2e3 0%, #ccebe8 35%, #e3f5d9 70%, #d4eee6 100%);
+            background: linear-gradient(125deg, #e9e3dd 0%, #e4ddda 35%, #ede7e1 70%, #e6dfdd 100%);
             background-size: 300% 300%;
             animation: bgGradientFlow 16s ease-in-out infinite;
             color: var(--text-primary);
@@ -79,7 +79,7 @@
             pointer-events: none;
             z-index: 0;
             overflow: hidden;
-            background-image: radial-gradient(rgba(4, 120, 87, 0.085) 1px, transparent 1px);
+            background-image: radial-gradient(rgba(140, 96, 94, 0.085) 1px, transparent 1px);
             background-size: 26px 26px;
         }
         .bg-ambient::before,
@@ -95,7 +95,7 @@
             height: 560px;
             top: -150px;
             right: -100px;
-            background: radial-gradient(circle, rgba(16, 185, 129, 0.34), rgba(20, 184, 166, 0.16) 55%, transparent 72%);
+            background: radial-gradient(circle, rgba(140, 96, 94, 0.34), rgba(140, 96, 94, 0.16) 55%, transparent 72%);
             animation: ambientFloatA 14s ease-in-out infinite;
         }
         .bg-ambient::after {
@@ -103,7 +103,7 @@
             height: 500px;
             bottom: -150px;
             left: 160px;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.22), rgba(52, 211, 153, 0.24) 55%, transparent 72%);
+            background: radial-gradient(circle, rgba(140, 96, 94, 0.22), rgba(140, 96, 94, 0.24) 55%, transparent 72%);
             animation: ambientFloatB 18s ease-in-out infinite;
         }
         @keyframes ambientFloatA {
@@ -119,8 +119,8 @@
             position: fixed;
             inset: 0 auto 0 0;
             width: 256px;
-            background: linear-gradient(180deg, #0b1e16 0%, #0e261c 100%);
-            color: #e2ece7;
+            background: linear-gradient(180deg, #261c21 0%, #362329 100%);
+            color: #ece4e0;
             display: flex;
             flex-direction: column;
             padding: 22px 16px;
@@ -136,7 +136,7 @@
             bottom: -70px;
             left: -60px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(16, 185, 129, 0.16), transparent 70%);
+            background: radial-gradient(circle, rgba(140, 96, 94, 0.16), transparent 70%);
             pointer-events: none;
             animation: ambientFloatB 14s ease-in-out infinite;
         }
@@ -165,11 +165,11 @@
             width: 40px;
             height: 40px;
             border-radius: 11px;
-            background: linear-gradient(135deg, #10b981, #047857);
+            background: linear-gradient(135deg, #915465, #5f293c);
             display: grid;
             place-items: center;
             color: #ffffff;
-            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+            box-shadow: 0 8px 18px rgba(140, 96, 94, 0.28);
             flex-shrink: 0;
         }
 
@@ -182,7 +182,7 @@
 
         .brand-sub {
             font-size: 11px;
-            color: #8fb3a2;
+            color: #bfa6a2;
             margin-top: 2px;
         }
 
@@ -195,7 +195,7 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.12em;
-            color: #6c8c7c;
+            color: #a98e89;
             padding: 0 12px 8px;
         }
 
@@ -207,7 +207,7 @@
             padding: 11px 12px;
             margin-bottom: 4px;
             border-radius: 10px;
-            color: #b7cbc1;
+            color: #d6c7c3;
             text-decoration: none;
             font-size: 13.5px;
             font-weight: 500;
@@ -235,7 +235,7 @@
 
         .nav-item.active {
             background: var(--sidebar-active);
-            color: #34d399;
+            color: #d6a994;
             font-weight: 700;
         }
 
@@ -247,13 +247,13 @@
             bottom: 8px;
             width: 3px;
             border-radius: 0 4px 4px 0;
-            background: #34d399;
+            background: #d6a994;
             animation: navBarIn .25s ease-out;
         }
 
         .nav-item.active svg {
             opacity: 1;
-            color: #34d399;
+            color: #d6a994;
         }
 
         .nav-badge {
@@ -291,8 +291,8 @@
             width: 36px;
             height: 36px;
             border-radius: 10px;
-            background: #10b981;
-            color: #06281b;
+            background: #915465;
+            color: #361a23;
             font-weight: 800;
             font-size: 14px;
             display: grid;
@@ -310,7 +310,7 @@
         }
         .user-role {
             font-size: 11px;
-            color: #8fb3a2;
+            color: #bfa6a2;
         }
 
         .btn-sidebar-logout {
@@ -432,7 +432,7 @@
         .btn-primary {
             background: var(--brand);
             color: #ffffff;
-            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+            box-shadow: 0 2px 8px rgba(140, 96, 94, 0.25);
         }
         .btn-primary:hover { background: var(--brand-dark); transform: translateY(-1px); }
 
@@ -470,7 +470,7 @@
         }
         .card:hover {
             box-shadow: var(--shadow-md);
-            border-color: rgba(16, 185, 129, 0.35);
+            border-color: rgba(140, 96, 94, 0.35);
         }
 
         .btn:active {
@@ -579,7 +579,7 @@
             font-weight: 700;
             letter-spacing: 0.01em;
         }
-        .badge-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .badge-success { background: #f2e7e6; color: #5f293c; border: 1px solid #a7f3d0; }
         .badge-warning { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
         .badge-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
         .badge-neutral { background: #f1f5f3; color: #47554d; border: 1px solid #dce4df; }
@@ -599,7 +599,7 @@
         }
         .alert svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
         .alert ul { margin: 5px 0 0; padding-left: 18px; }
-        .alert-success { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .alert-success { background: #f2e7e6; color: #653247; border-color: #a7f3d0; }
         .alert-danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
         .alert-warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
 
@@ -626,7 +626,7 @@
         }
         .form-control:focus {
             border-color: var(--brand);
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+            box-shadow: 0 0 0 3px rgba(140, 96, 94, 0.14);
         }
         .form-error {
             color: var(--danger);
@@ -675,7 +675,7 @@
         }
         table.data-table tbody tr:last-child td { border-bottom: 0; }
         table.data-table tbody tr:hover {
-            background: linear-gradient(90deg, #ecfdf5 0%, #f7fbf8 100%);
+            background: linear-gradient(90deg, #f2e7e6 0%, #f7fbf8 100%);
             box-shadow: inset 3.5px 0 0 var(--brand);
         }
         table.data-table tbody tr:hover td:first-child {

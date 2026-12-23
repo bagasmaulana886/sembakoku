@@ -6,33 +6,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;color:#102d20;background:#eff8f2;font:14px/1.6 'Plus Jakarta Sans',sans-serif}
-aside{background:#0c1f17;color:white;position:fixed;inset:0 auto 0 0;width:224px;padding:32px 18px}
+body{margin:0;color:#2d2427;background:#e8e3de;font:14px/1.6 'Plus Jakarta Sans',sans-serif}
+aside{background:#281e23;color:white;position:fixed;inset:0 auto 0 0;width:224px;padding:32px 18px}
 a{color:inherit;text-decoration:none}
 strong{font-size:23px;letter-spacing:-1px}
-strong span{color:#50df9c}
+strong span{color:#d7ab93}
 nav{display:grid;margin-top:38px;gap:7px}
-nav a{padding:13px;border-radius:10px;color:#c5e2d3;font-weight:600}
-nav a.active,nav a:hover{background:#184a35;color:white}
+nav a{padding:13px;border-radius:10px;color:#d8cbc7;font-weight:600}
+nav a.active,nav a:hover{background:#633746;color:white}
 main{max-width:1450px;margin-left:224px;padding:32px 4%}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 h1,h2,p{margin:0}h1{letter-spacing:-1px}h2{font-size:18px;margin-bottom:14px}
-p,small{color:#557363}
+p,small{color:#6c5b59}
 header{margin:25px 0}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
 .split{grid-template-columns:1.3fr 1fr}
-article,details{background:white;padding:22px;border-radius:17px;border:1px solid #dbe8df;box-shadow:0 5px 16px #0d472008}
+article,details{background:#f9f6f1;padding:22px;border-radius:17px;border:1px solid #d4c9c2;box-shadow:0 5px 16px #29151808}
 .big{font-size:clamp(20px,2vw,30px);display:block;margin:6px 0;letter-spacing:-1px}
-button,.btn,input{font:inherit;font-weight:700;border:1px solid #d1e5da;border-radius:10px;padding:10px 15px;background:#fff;color:#096542}
-button,.btn{cursor:pointer}button:hover,.btn:hover{border-color:#0b8457}
-.primary{background:#087e51;color:white;border-color:transparent}
+button,.btn,input{font:inherit;font-weight:700;border:1px solid #c9bdb7;border-radius:10px;padding:10px 15px;background:#f9f6f1;color:#74354a}
+button,.btn{cursor:pointer}button:hover,.btn:hover{border-color:#8b4c5c}
+.primary{background:#73344a;color:white;border-color:transparent}
 button:disabled{opacity:.5;cursor:default}
 input{width:100%;margin:6px 0 12px;color:inherit}
-.line{border-top:1px solid #e3ede6;padding:14px 0}
-.highlight{background:#10543b;color:white}.highlight p,.highlight small{color:#cef3de}
+.line{border-top:1px solid #ddd3ca;padding:14px 0}
+.highlight{background:#552d3c;color:white}.highlight p,.highlight small{color:#ead6ce}
 details{margin:12px 0}summary{cursor:pointer;font-weight:700}
 small{display:block}
-.warn{color:#a05407}
+.warn{color:#854a14}
 @media(max-width:920px){
 aside{position:static;width:100%;padding:16px}nav{display:flex;overflow:auto;margin:10px 0 0}nav a{white-space:nowrap;padding:9px}
 main{margin:0;padding:18px}.grid{grid-template-columns:1fr;gap:12px}article{padding:15px}

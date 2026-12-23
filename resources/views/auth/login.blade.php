@@ -14,8 +14,8 @@
             margin: 0;
             min-height: 100vh;
             font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
-            color: #111c16;
-            background: linear-gradient(125deg, #d7f2e3 0%, #ccebe8 45%, #e3f5d9 100%);
+            color: #2a2325;
+            background: linear-gradient(125deg, #e9e3dd 0%, #e4ddda 45%, #ede7e1 100%);
             background-size: 250% 250%;
             animation: loginBgFlow 15s ease-in-out infinite;
             display: grid;
@@ -28,7 +28,7 @@
         }
 
         .brand-panel {
-            background: linear-gradient(155deg, #091a12 0%, #0e2e20 55%, #065f46 100%);
+            background: linear-gradient(155deg, #281e23 0%, #472735 55%, #653247 100%);
             color: #ffffff;
             padding: 48px 52px;
             display: flex;
@@ -44,7 +44,7 @@
             width: 420px;
             height: 420px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(16, 185, 129, 0.24), transparent 68%);
+            background: radial-gradient(circle, rgba(140, 96, 94, 0.24), transparent 68%);
             right: -120px;
             bottom: -120px;
             pointer-events: none;
@@ -57,7 +57,7 @@
             width: 260px;
             height: 260px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(52, 211, 153, 0.14), transparent 70%);
+            background: radial-gradient(circle, rgba(140, 96, 94, 0.14), transparent 70%);
             left: -80px;
             top: 22%;
             pointer-events: none;
@@ -83,10 +83,10 @@
             width: 44px;
             height: 44px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #10b981, #047857);
+            background: linear-gradient(135deg, #915465, #5f293c);
             display: grid;
             place-items: center;
-            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
+            box-shadow: 0 10px 24px rgba(140, 96, 94, 0.35);
         }
 
         .brand-name {
@@ -104,7 +104,7 @@
         }
 
         .hero-copy p {
-            color: #b7d2c4;
+            color: #d8c5bf;
             font-size: 15px;
             line-height: 1.65;
             max-width: 440px;
@@ -126,7 +126,7 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.08);
             font-size: 13.5px;
-            color: #e6f2ec;
+            color: #eededa;
             opacity: 0;
             animation: slideFadeIn .5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             transition: transform .2s ease, background .2s ease;
@@ -143,8 +143,8 @@
             width: 28px;
             height: 28px;
             border-radius: 8px;
-            background: rgba(16, 185, 129, 0.22);
-            color: #34d399;
+            background: rgba(140, 96, 94, 0.22);
+            color: #d6a994;
             display: grid;
             place-items: center;
             flex-shrink: 0;
@@ -152,7 +152,7 @@
 
         .brand-footer {
             font-size: 12.5px;
-            color: #82a795;
+            color: #bc9d91;
         }
 
         .auth-panel {
@@ -165,7 +165,7 @@
             width: 100%;
             max-width: 420px;
             background: #ffffff;
-            border: 1px solid #e2e8e4;
+            border: 1px solid #e7dedb;
             border-radius: 20px;
             padding: 36px 32px;
             box-shadow: 0 12px 32px rgba(12, 31, 23, 0.06);
@@ -179,7 +179,7 @@
             margin-bottom: 20px;
             font-weight: 800;
             font-size: 18px;
-            color: #0c1f17;
+            color: #281e23;
         }
 
         h1 {
@@ -191,7 +191,7 @@
 
         .subtitle {
             margin: 0 0 24px;
-            color: #6b7b72;
+            color: #736464;
             font-size: 14px;
             line-height: 1.5;
         }
@@ -202,7 +202,7 @@
             margin-bottom: 7px;
             font-size: 13px;
             font-weight: 600;
-            color: #33433b;
+            color: #433339;
         }
 
         .input-wrap {
@@ -214,20 +214,20 @@
         input[type="text"] {
             width: 100%;
             padding: 12px 14px;
-            border: 1px solid #cdd7d1;
+            border: 1px solid #d8cdcc;
             border-radius: 11px;
-            background: #fbfcfb;
+            background: #fbf9f7;
             font-family: inherit;
             font-size: 14px;
-            color: #111c16;
+            color: #2a2325;
             outline: none;
             transition: border-color .15s, box-shadow .15s;
         }
 
         input:focus {
-            border-color: #059669;
+            border-color: #793d50;
             background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+            box-shadow: 0 0 0 3px rgba(140, 96, 94, 0.14);
         }
 
         .toggle-pw {
@@ -237,7 +237,7 @@
             transform: translateY(-50%);
             border: 0;
             background: transparent;
-            color: #6b7b72;
+            color: #736464;
             cursor: pointer;
             padding: 5px;
             font-size: 12px;
@@ -250,7 +250,7 @@
             gap: 8px;
             margin-bottom: 20px;
             font-size: 13px;
-            color: #55645c;
+            color: #68585e;
         }
         .remember label { margin: 0; font-weight: 500; cursor: pointer; }
 
@@ -259,17 +259,17 @@
             padding: 13px 16px;
             border: 0;
             border-radius: 11px;
-            background: #059669;
+            background: #793d50;
             color: #ffffff;
             font-family: inherit;
             font-size: 14.5px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+            box-shadow: 0 6px 16px rgba(140, 96, 94, 0.25);
             transition: background .15s, transform .15s;
         }
         .btn-submit:hover {
-            background: #047857;
+            background: #5f293c;
             transform: translateY(-1px);
         }
 
@@ -281,7 +281,7 @@
             line-height: 1.5;
         }
         .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-success { background: #f2e7e6; color: #653247; border: 1px solid #a7f3d0; }
 
         @media (max-width: 900px) {
             body { grid-template-columns: 1fr; }
