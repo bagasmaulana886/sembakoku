@@ -10,8 +10,8 @@
   },
   "routes": [
     {
-      "src": "/sembakoku\\.svg",
-      "dest": "/public/sembakoku.svg"
+      "src": "/(sembakoku(?:-ink|-icon)?\\.svg)",
+      "dest": "/public/$1"
     },
     {
       "src": "/build/(.*)",

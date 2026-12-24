@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SembakoKu">
+  <rect width="64" height="64" rx="15" fill="#fffaf0"/>
+  <path d="M21 19v-2a11 11 0 0 1 22 0v2" stroke="#D76755" stroke-width="6" fill="none"/>
+  <path fill="#653147" d="M55 18H23C13 18 8 23 8 31c0 7 5 12 14 12h16l5-8H23c-3 0-4-2-4-4s1-4 4-4h26Z"/>
+  <path fill="#D76755" d="M9 57h32c10 0 15-5 15-13 0-7-5-12-14-12H26l-5 8h20c3 0 4 2 4 4s-1 4-4 4H15Z"/>
+</svg>

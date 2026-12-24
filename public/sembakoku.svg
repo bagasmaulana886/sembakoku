@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SembakoKu">
-  <rect width="64" height="64" rx="17" fill="#F1D7B9"/>
-  <g fill="#753448">
-    <path d="M32 29C23 28 18 23 18 16c8 0 14 5 14 13Zm2-6c0-8 5-13 13-14-1 8-6 13-13 14Zm1 6c2-5 7-7 14-6-2 4-6 6-14 6Z"/>
-    <path d="M14 33h36l-4 16q-1 5-6 5H24q-5 0-6-5Z"/>
-    <rect x="10" y="30" width="44" height="6" rx="3"/>
-  </g>
-  <path d="M25 40l1 7m6-7v7m7-7-1 7" stroke="#F1D7B9" stroke-width="3.3" stroke-linecap="round"/>
+  <path d="M21 19v-2a11 11 0 0 1 22 0v2" stroke="#F39A7D" stroke-width="6" fill="none"/>
+  <path fill="#FFF0DD" d="M55 18H23C13 18 8 23 8 31c0 7 5 12 14 12h16l5-8H23c-3 0-4-2-4-4s1-4 4-4h26Z"/>
+  <path fill="#F39A7D" d="M9 57h32c10 0 15-5 15-13 0-7-5-12-14-12H26l-5 8h20c3 0 4 2 4 4s-1 4-4 4H15Z"/>
 </svg>

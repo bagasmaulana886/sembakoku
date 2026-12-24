@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SembakoKu | Manajemen Toko & Inventaris')</title>
-<link rel="icon" type="image/svg+xml" href="/sembakoku.svg">
+<link rel="icon" type="image/svg+xml" href="/sembakoku-icon.svg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -826,7 +826,7 @@
 
     <aside class="sidebar" id="appSidebar">
         <a href="{{ route('dashboard') }}" class="brand">
-            <img class="brand-mark" src="/sembakoku.svg" alt="">
+            <img class="brand-mark" style="background:none;box-shadow:none" src="/sembakoku.svg" alt="">
             <div>
                 <div class="brand-title">SembakoKu</div>
                 <div class="brand-sub">Retail &amp; Inventory POS</div>
