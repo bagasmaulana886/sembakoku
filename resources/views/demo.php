@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard Toko · SembakoKu</title>
+<link rel="icon" type="image/svg+xml" href="/sembakoku.svg">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -39,7 +40,7 @@ main{margin:0;padding:18px}.grid{grid-template-columns:1fr;gap:12px}article{padd
 }
 @media print{aside,button,.btn,main>.row{display:none}main{margin:0}}
 </style>
-<aside><strong>Sembako<span>Ku</span></strong><nav></nav></aside>
+<aside><div style="display:flex;align-items:center;gap:10px"><img src="/sembakoku.svg" alt="" width="36" height="36" style="flex:none"><strong>Sembako<span>Ku</span></strong></div><nav></nav></aside>
 <main><div class="row"><p>Demo Toko Siak · Simulasi di tab ini</p><a href="/login" class="btn">Masuk</a></div>
 <div id="screen"></div><p>Data contoh terpisah dari toko asli. <button id="reset">Atur ulang demo</button></p></main>
 <script>
